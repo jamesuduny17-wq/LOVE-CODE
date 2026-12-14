@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Little Question 💌</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffe2ed, #e8dcff);
+      color: #44233c;
+      font-family: system-ui, sans-serif;
+    }
+
+    .card {
+      position: relative;
+      width: min(440px, calc(100% - 32px));
+      padding: 38px 28px;
+      border: 1px solid #ffffffb5;
+      border-radius: 25px;
+      background: #fffafc;
+      box-shadow: 0 20px 70px #763f6e2b;
+      text-align: center;
+    }
+
+    .heart { font-size: 3rem; }
+    h1 { margin: 12px 0; font-size: clamp(1.8rem, 7vw, 2.5rem); }
+    p { color: #76596d; line-height: 1.6; }
+
+    label { display: block; margin: 20px 0 8px; font-weight: 700; }
+    select {
+      padding: 10px 14px;
+      border: 1px solid #e3bfd3;
+      border-radius: 10px;
+      background: white;
+      color: #44233c;
+      font: inherit;
+    }
+
+    .question { margin: 23px 0 10px; font-size: 1.25rem; font-weight: 800; }
+
+    .actions {
+      position: relative;
+      height: 115px;
+      margin-top: 12px;
+    }
+
+    .choice {
+      position: absolute;
+      top: 16px;
+      min-width: 100px;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .18s ease, left .2s ease, top .2s ease;
+    }
+
+    #yes {
+      left: 10px;
+      background: #ed5592;
+      color: white;
+      box-shadow: 0 7px 18px #ed55924d;
+    }
+
+    #no {
+      left: 135px;
+      background: #f0e9ef;
+      color: #63485a;
+    }
+
+    .choice:hover { transform: scale(1.06); }
+    #result { min-height: 28px; font-weight: 700; }
+
+    .celebration {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .confetti {
+      position: absolute;
+      top: -20px;
+      animation: fall 2.8s ease-in forwards;
+      font-size: 22px;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(600deg); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+      .confetti { animation-duration: .1s; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="heart" aria-hidden="true">💌</div>
+    <h1>A little question...</h1>
+    <p>There’s something I’ve been meaning to ask you.</p>
+
+    <label for="partner">Choose how I should ask:</label>
+    <select id="partner">
+      <option value="boyfriend">Boyfriend</option>
+      <option value="girlfriend">Girlfriend</option>
+    </select>
+
+    <div class="question" id="question">Would you be my boyfriend?</div>
+
+    <div class="actions" id="actions">
+      <button class="choice" id="yes" type="button">Yes 💖</button>
+      <button class="choice" id="no" type="button">No</button>
+    </div>
+
+    <p id="result" role="status" aria-live="polite"></p>
+  </main>
+
+  <div class="celebration" id="celebration" aria-hidden="true"></div>
+
+  <script>
+    const partnerSelect = document.getElementById("partner");
+    const question = document.getElementById("question");
+    const noButton = document.getElementById("no");
+    const yesButton = document.getElementById("yes");
+    const actions = document.getElementById("actions");
+    const result = document.getElementById("result");
+    const celebration = document.getElementById("celebration");
+
+    let dodgeCount = 0;
+
+    partnerSelect.addEventListener("change", () => {
+      question.textContent = `Would you be my ${partnerSelect.value}?`;
+    });
+
+    noButton.addEventListener("click", () => {
+      if (dodgeCount < 3) {
+        dodgeCount++;
+
+        const maxLeft = actions.clientWidth - noButton.offsetWidth;
+        const maxTop = actions.clientHeight - noButton.offsetHeight;
+
+        // Move to a different spot inside the button area.
+        noButton.style.left = `${Math.max(0, Math.random() * maxLeft)}px`;
+        noButton.style.top = `${Math.max(0, Math.random() * maxTop)}px`;
+        result.textContent = "The No button is feeling shy 😅";
+      } else {
+        result.textContent = "Thanks for being honest. No pressure 💜";
+      }
+    });
+
+    yesButton.addEventListener("click", () => {
+      question.textContent = "Yay! You made my day!";
+      result.textContent = "Sending you a little celebration 💖";
+      partnerSelect.disabled = true;
+      noButton.disabled = true;
+      yesButton.disabled = true;
+
+      const decorations = ["💖", "💕", "✨", "🌸", "💗"];
+      for (let i = 0; i < 32; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.textContent = decorations[Math.floor(Math.random() * decorations.length)];
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.animationDelay = `${Math.random() * 1.2}s`;
+        celebration.appendChild(piece);
+      }
+    });
+  </script>
+</body>
+</html>
